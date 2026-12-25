@@ -59,7 +59,7 @@ header[data-testid="stHeader"] {
     margin-bottom: 30px;
 }
 
-/* مربع السؤال: خلفية بيضاء وخط أسود */
+/* مربع السؤال */
 
 div[data-testid="stChatInput"] {
     background-color: #FFFFFF !important;
@@ -208,6 +208,89 @@ div[data-testid="stChatMessage"] ol {
 hr {
     border-color: #6C5620;
 }
+
+/* ======================================================
+   تحسين تجربة الهاتف - واجهة قريبة من ChatGPT
+   ====================================================== */
+
+@media screen and (max-width: 768px) {
+
+    .block-container {
+        max-width: 100% !important;
+        padding: 1rem 0.65rem 6rem 0.65rem !important;
+    }
+
+    .main-title {
+        font-size: 30px !important;
+        margin-top: 0.2rem !important;
+    }
+
+    .subtitle {
+        font-size: 16px !important;
+        margin-bottom: 18px !important;
+    }
+
+    div[data-testid="stChatMessage"] {
+        padding: 10px 8px !important;
+        margin-bottom: 12px !important;
+        border-radius: 12px !important;
+    }
+
+    div[data-testid="stChatMessage"] p,
+    div[data-testid="stChatMessage"] li,
+    div[data-testid="stChatMessage"] span {
+        font-size: 16px !important;
+        line-height: 1.85 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    div[data-testid="stChatMessage"] h1 {
+        font-size: 25px !important;
+    }
+
+    div[data-testid="stChatMessage"] h2 {
+        font-size: 22px !important;
+    }
+
+    div[data-testid="stChatMessage"] h3,
+    div[data-testid="stChatMessage"] h4 {
+        font-size: 19px !important;
+    }
+
+    div[data-testid="stChatMessage"] th,
+    div[data-testid="stChatMessage"] td {
+        font-size: 14px !important;
+        padding: 8px !important;
+    }
+
+    div[data-testid="stChatMessage"] table {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+    }
+
+    div[data-testid="stChatInput"] {
+        width: 100% !important;
+        padding: 0.35rem !important;
+        background: #090909 !important;
+        z-index: 999 !important;
+    }
+
+    div[data-testid="stChatInput"] textarea {
+        font-size: 16px !important;
+    }
+
+    [data-testid="stSidebar"] {
+        min-width: 82vw !important;
+        max-width: 82vw !important;
+    }
+
+    .stButton button {
+        min-height: 44px !important;
+        font-size: 15px !important;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -244,7 +327,6 @@ def get_api_key():
     except Exception:
         return ""
 
-
 # ======================================================
 # المحادثات
 # ======================================================
@@ -261,7 +343,6 @@ if "delete_target" not in st.session_state:
 if "search_errors" not in st.session_state:
     st.session_state.search_errors = {}
 
-
 # ======================================================
 # إنشاء محادثة
 # ======================================================
@@ -277,7 +358,6 @@ def create_chat():
     }
 
     st.session_state.current_chat = chat_id
-
 
 # ======================================================
 # حذف محادثة
@@ -296,7 +376,6 @@ def delete_chat(chat_id):
 
     st.session_state.delete_target = None
 
-
 # ======================================================
 # المحادثة الحالية
 # ======================================================
@@ -309,7 +388,6 @@ def get_current_chat():
         return st.session_state.conversations[chat_id]
 
     return None
-
 
 # ======================================================
 # الشريط الجانبي
@@ -385,7 +463,6 @@ with st.sidebar:
                 st.session_state.delete_target = None
                 st.rerun()
 
-
 # ======================================================
 # طلبات البحث الآمنة
 # ======================================================
@@ -422,7 +499,6 @@ def safe_get(url, params=None, timeout=15):
     except Exception as e:
         return None, str(e)
 
-
 # ======================================================
 # تنظيف النص
 # ======================================================
@@ -437,7 +513,6 @@ def clean_text(value):
     value = re.sub(r"\s+", " ", value)
 
     return value.strip()
-
 
 # ======================================================
 # البحث في ويكيبيديا
@@ -519,7 +594,6 @@ def search_wikipedia(query, language="ar"):
 
     return results, None
 
-
 # ======================================================
 # Wikidata
 # ======================================================
@@ -560,7 +634,6 @@ def search_wikidata(query):
         })
 
     return results, None
-
 
 # ======================================================
 # OpenAlex
@@ -626,7 +699,6 @@ def search_openalex(query):
         })
 
     return results, None
-
 
 # ======================================================
 # Crossref
@@ -714,7 +786,6 @@ def search_crossref(query):
 
     return results, None
 
-
 # ======================================================
 # ترتيب النتائج
 # ======================================================
@@ -741,7 +812,6 @@ def relevance_score(query, result):
     common = query_words.intersection(content_words)
 
     return len(common) / len(query_words)
-
 
 # ======================================================
 # البحث التاريخي
@@ -805,7 +875,6 @@ def research_history(query):
 
     return all_results[:12], errors
 
-
 # ======================================================
 # تجهيز نتائج البحث
 # ======================================================
@@ -840,7 +909,6 @@ def prepare_research(results):
         )
 
     return "\n".join(output)[:8500]
-
 
 # ======================================================
 # التعليمات التاريخية
@@ -971,8 +1039,51 @@ HISTORICAL_PROMPT = """
 
 لا تعرض المصادر تلقائيًا إلا إذا طلبها المستخدم.
 عند طلبها، اعرض المصادر المتاحة وروابطها ونوع كل مصدر.
-"""
 
+نظام عرض الإجابة على مرحلتين:
+
+يجب أن تبدأ الإجابة بقسم واضح اسمه:
+## الخلاصة التاريخية
+
+في الخلاصة:
+
+1. قدم أهم ما يحتاج القارئ إلى معرفته مباشرة.
+2. اجعلها مركزة وغنية بالمعلومات وليست كلامًا عامًا.
+3. اذكر الأسماء والتواريخ والنتائج الأساسية عندما تكون موثقة.
+4. اجعلها مفهومة ومستقلة لمن لا يريد قراءة التفاصيل.
+5. لا تضع تفاصيل فرعية كثيرة في الخلاصة.
+
+بعد انتهاء الخلاصة، اكتب العلامة التالية وحدها في سطر مستقل:
+[[DETAILS_START]]
+
+ثم اكتب:
+## التفاصيل التاريخية الكاملة
+
+وفي التفاصيل:
+
+1. قدم شرحًا موسوعيًا أوسع ومنظمًا.
+2. اشرح الخلفية والأسباب والأحداث والنتائج.
+3. استخدم الترتيب الزمني الدقيق.
+4. استخدم الجداول عندما تساعد على الفهم، خصوصًا في قوائم الحكام والتواريخ.
+5. لا تكرر الخلاصة حرفيًا؛ أضف معلومات وتفسيرًا جديدًا.
+6. لا تحذف معلومة مهمة لمجرد جعل الإجابة قصيرة.
+7. إذا كان السؤال بسيطًا ولا يحتاج تفصيلًا طويلًا، اجعل التفاصيل متناسبة مع السؤال.
+
+قواعد التحقق التاريخي المتقدمة:
+
+1. قارن المعلومات المتاحة من أكثر من مصدر عند تناول الوقائع المهمة.
+2. لا تعتبر تكرار المعلومة في مواقع متعددة دليلًا كافيًا على صحتها.
+3. أعطِ الأولوية للمصادر الأكاديمية والوثائق والدراسات المتخصصة كلما توفرت.
+4. تعامل مع نتائج OpenAlex وCrossref بوصفها بيانات تعريفية للمراجع، ولا تعتبر عنوان المرجع دليلًا على محتواه.
+5. تحقق من الترتيب الزمني للحكام والسلاطين والخلفاء، ولا تخلط بين المتشابهين في الأسماء والألقاب.
+6. ميّز بين تاريخ وقوع الحدث وتاريخ تدوينه أو روايته.
+7. لا تنسب معركة أو فتحًا أو قرارًا إلى قائد دون دليل متاح.
+8. لا تخترع تواريخ الميلاد أو الوفاة أو مدد الحكم.
+9. إذا اختلف المؤرخون، اذكر أبرز الروايات ووضح موضع الاختلاف.
+10. إذا كانت المعلومات المتاحة غير كافية، صرّح بذلك ولا تقدم التخمين باعتباره حقيقة.
+11. لا تدّعِ أن البحث الخارجي أكد معلومة إذا لم تظهر نتائج بحث تدعمها.
+12. راجع أسماء الأعلام والتواريخ والتسلسل الزمني قبل إخراج الإجابة.
+"""
 
 # ======================================================
 # معالجة فواصل الأسطر
@@ -1026,6 +1137,28 @@ def format_answer(text):
 
     return "\n".join(formatted)
 
+# ======================================================
+# عرض الإجابة: الخلاصة أولًا ثم التفاصيل القابلة للفتح
+# ======================================================
+
+def display_answer(answer):
+
+    marker = "[[DETAILS_START]]"
+
+    if marker in answer:
+
+        summary, details = answer.split(marker, 1)
+
+        st.markdown(format_answer(summary))
+
+        with st.expander(
+            "📖 اقرأ التفاصيل التاريخية الكاملة",
+            expanded=False
+        ):
+            st.markdown(format_answer(details))
+
+    else:
+        st.markdown(format_answer(answer))
 
 # ======================================================
 # طلب المصادر
@@ -1050,7 +1183,6 @@ def asks_for_sources(question):
         word.lower() in q
         for word in words
     )
-
 
 # ======================================================
 # ضغط الرسائل عند الحاجة
@@ -1085,7 +1217,6 @@ def compact_messages(messages):
             "content": user_message["content"][:4500]
         }
     ]
-
 
 # ======================================================
 # الاتصال بـ Groq
@@ -1209,7 +1340,6 @@ def call_groq(messages):
         "تعذر إرسال الطلب بعد تقليل حجمه."
     )
 
-
 # ======================================================
 # التدقيق اللغوي والإملائي للإجابة
 # ======================================================
@@ -1265,7 +1395,6 @@ def proofread_answer(answer):
         pass
 
     return answer
-
 
 # ======================================================
 # بناء الرسائل
@@ -1334,7 +1463,6 @@ def build_messages(
 
     return messages
 
-
 # ======================================================
 # بدء المحادثة
 # ======================================================
@@ -1351,7 +1479,6 @@ if st.session_state.current_chat is None:
         )
 
 chat = get_current_chat()
-
 
 # ======================================================
 # واجهة المحادثة
@@ -1377,9 +1504,7 @@ if chat:
 
             if message["role"] == "assistant":
 
-                st.markdown(
-                    format_answer(message["content"])
-                )
+                display_answer(message["content"])
 
                 if message.get("sources"):
 
@@ -1459,6 +1584,7 @@ if chat:
                 answer = call_groq(messages)
 
             # التدقيق اللغوي التلقائي
+
             with st.spinner("جاري مراجعة الإملاء واللغة العربية..."):
 
                 final_answer = proofread_answer(answer)
@@ -1510,7 +1636,6 @@ if chat:
 
             for error in current_errors:
                 st.warning(error)
-
 
 # ======================================================
 # التذييل
